@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Travel Planning Bot</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <!-- Leaflet CSS for maps -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <!-- Leaflet JavaScript -->
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+  </head>
+  <body>
+    <!-- Header -->
+    <header class="header">
+      <div class="container">
+        <div class="header-content">
+          <div class="logo">
+            <i class="fas fa-plane"></i>
+            <span>AI Travel Planner</span>
+          </div>
+          <nav class="nav">
+            <a href="#home" class="nav-link active">Home</a>
+            <a href="#planner" class="nav-link">Plan Trip</a>
+            <a href="#about" class="nav-link">About</a>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+      <div class="container">
+        <div class="hero-content">
+          <h1 class="hero-title">
+            Plan Your Perfect Trip with
+            <span class="highlight">AI Intelligence</span>
+          </h1>
+          <p class="hero-subtitle">
+            Get personalized travel itineraries tailored to your preferences,
+            budget, and duration. Powered by advanced AI for the most accurate
+            and practical travel recommendations.
+          </p>
+          <button class="cta-button" onclick="scrollToPlanner()">
+            <i class="fas fa-magic"></i>
+            Start Planning
+          </button>
+        </div>
+        <div class="hero-visual">
+          <div class="travel-icons">
+            <i class="fas fa-map-marked-alt travel-icon"></i>
+            <i class="fas fa-hotel travel-icon"></i>
+            <i class="fas fa-camera travel-icon"></i>
+            <i class="fas fa-utensils travel-icon"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+      <div class="container">
+        <h2 class="section-title">Why Choose Our AI Travel Planner?</h2>
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fas fa-brain"></i>
+            </div>
+            <h3>AI-Powered Recommendations</h3>
+            <p>
+              Advanced AI analyzes your preferences to create personalized
+              itineraries with location-specific details.
+            </p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fas fa-map-pin"></i>
+            </div>
+            <h3>Location Grounding</h3>
+            <p>
+              Every recommendation includes precise geographical information and
+              neighborhood details.
+            </p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <h3>Validated Results</h3>
+            <p>
+              All itineraries are automatically validated and corrected for
+              accuracy and feasibility.
+            </p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fas fa-clock"></i>
+            </div>
+            <h3>Instant Generation</h3>
+            <p>
+              Get your complete travel itinerary in seconds, not hours of manual
+              planning.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Planner Section -->
+    <section id="planner" class="planner">
+      <div class="container">
+        <div class="planner-content">
+          <div class="planner-header">
+            <h2 class="section-title">Create Your Travel Itinerary</h2>
+            <p class="section-subtitle">
+              Fill in your travel details and let our AI create the perfect plan
+              for you
+            </p>
+          </div>
+
+          <div class="planner-form-container">
+            <form id="travel-form" class="travel-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="destination">
+                    <i class="fas fa-map-marker-alt"></i>
+                    Destination
+                  </label>
+                  <input
+                    type="text"
+                    id="destination"
+                    name="destination"
+                    placeholder="e.g., Paris, Tokyo, New York"
+                    required
+                  />
+                  <div class="form-hint">
+                    Enter any city or country you'd like to visit
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="days">
+                    <i class="fas fa-calendar-alt"></i>
+                    Duration (Days)
+                  </label>
+                  <input
+                    type="number"
+                    id="days"
+                    name="days"
+                    min="1"
+                    max="30"
+                    value="5"
+                    required
+                  />
+                  <div class="form-hint">1-30 days</div>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="budget">
+                    <i class="fas fa-wallet"></i>
+                    Budget Level
+                  </label>
+                  <select id="budget" name="budget" required>
+                    <option value="">Select budget level</option>
+                    <option value="low">
+                      Low - Budget-friendly ($30-60/day)
+                    </option>
+                    <option value="medium">
+                      Medium - Comfortable ($60-150/day)
+                    </option>
+                    <option value="high">High - Luxury ($150+/day)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="preferences">
+                  <i class="fas fa-heart"></i>
+                  Your Interests & Preferences
+                </label>
+                <textarea
+                  id="preferences"
+                  name="preferences"
+                  rows="3"
+                  placeholder="e.g., art museums, local food, nightlife, adventure sports, historical sites, photography, nature..."
+                ></textarea>
+                <div class="form-hint">
+                  Tell us what you love to do while traveling
+                </div>
+              </div>
+
+              <button type="submit" class="submit-button" id="generate-btn">
+                <i class="fas fa-magic"></i>
+                <span>Generate My Itinerary</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Test Map Section -->
+          <div class="test-map-container">
+            <div class="map-header">
+              <h3><i class="fas fa-map-marked-alt"></i> Test Map (Paris)</h3>
+            </div>
+            <div id="test-leaflet-map" class="test-map"></div>
+            <div class="map-controls">
+              <button
+                onclick="window.open('https://www.google.com/maps/search/Paris', '_blank')"
+                class="google-maps-btn"
+              >
+                <i class="fas fa-external-link-alt"></i>
+                Open Paris in Google Maps
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="results" class="results" style="display: none">
+      <div class="container">
+        <div class="results-header">
+          <h2 class="section-title">Your Personalized Itinerary</h2>
+          <button class="new-search-btn" onclick="resetForm()">
+            <i class="fas fa-plus"></i>
+            Plan Another Trip
+          </button>
+        </div>
+        <div class="results-content">
+          <div id="itinerary-output" class="itinerary-output"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay" style="display: none">
+      <div class="loading-content">
+        <div class="loading-spinner"></div>
+        <h3>Creating Your Perfect Itinerary</h3>
+        <p>
+          Our AI is analyzing your preferences and generating personalized
+          recommendations...
+        </p>
+      </div>
+    </div>
+
+    <!-- About Section -->
+    <section id="about" class="about">
+      <div class="container">
+        <div class="about-content">
+          <h2 class="section-title">About Our AI Travel Planner</h2>
+          <div class="about-grid">
+            <div class="about-text">
+              <p>
+                Our AI Travel Planning Bot uses cutting-edge language models and
+                grounding techniques to create accurate, personalized travel
+                itineraries. Every recommendation is validated for accuracy and
+                enhanced with precise location information.
+              </p>
+              <div class="tech-stack">
+                <h3>Powered By:</h3>
+                <ul>
+                  <li><i class="fas fa-robot"></i> LangChain AI Framework</li>
+                  <li><i class="fas fa-brain"></i> Groq & Gemini 2.5 Flash</li>
+                  <li>
+                    <i class="fas fa-map"></i> Location Grounding Technology
+                  </li>
+                  <li>
+                    <i class="fas fa-shield-alt"></i> Automatic Validation &
+                    Correction
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="about-stats">
+              <div class="stat-card">
+                <div class="stat-number">AI-Powered</div>
+                <div class="stat-label">Intelligent Planning</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-number">100%</div>
+                <div class="stat-label">Validated Results</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-number">Instant</div>
+                <div class="stat-label">Generation</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-content">
+          <div class="footer-logo">
+            <i class="fas fa-plane"></i>
+            <span>AI Travel Planner</span>
+          </div>
+          <p>
+            &copy; 2024 AI Travel Planning Bot. Powered by advanced AI
+            technology.
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="/static/script.js"></script>
+  </body>
+</html>

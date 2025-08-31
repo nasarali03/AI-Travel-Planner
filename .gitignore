@@ -1,0 +1,53 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pdb
+*.pkl
+*.log
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Environment variables
+*.env
+
+# IDE / Editor settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS specific files
+.DS_Store
+Thumbs.db
+
+# Pytest / coverage
+.coverage
+htmlcov/
+.tox/
+.pytest_cache/
+.cache/
+
+# Build / packaging
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Static & media uploads (if any)
+staticfiles/
+media/
+
+# Jupyter notebooks checkpoints
+.ipynb_checkpoints/
+
+# Node (if frontend assets are added later)
+node_modules/
