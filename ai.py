@@ -137,7 +137,7 @@ def get_llm():
         try:
             return ChatGroq(
                 api_key=groq_api_key,
-                model="llama3-8b-8192",  # Fast and efficient model
+                model="llama-3.1-8b-instant",  # Updated model
                 temperature=0.7
             )
         except Exception as e:

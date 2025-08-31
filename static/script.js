@@ -189,13 +189,7 @@ function formatItinerary(text) {
       formattedHtml += `<div class="activity-item" data-location="${location}" data-destination="${currentDestination}">
                 <i class="fas fa-map-marker-alt activity-icon"></i>
                 <span class="activity-text">${activityText}</span>
-                ${
-                  location
-                    ? `<button class="map-btn" onclick="showLocation('${location}', '${currentDestination}')" title="View on map">
-                  <i class="fas fa-map"></i>
-                </button>`
-                    : ""
-                }
+
             </div>`;
     }
     // Title or main header
@@ -247,11 +241,6 @@ function displayResults(data) {
     // Show results section first
     resultsSection.style.display = "block";
 
-    // Add main destination map after the itinerary with delay
-    setTimeout(() => {
-      addMainDestinationMap(data.itinerary);
-    }, 500);
-
     resultsSection.scrollIntoView({ behavior: "smooth" });
 
     // Show success message
@@ -267,12 +256,6 @@ function displayResults(data) {
 function resetForm() {
   travelForm.reset();
   resultsSection.style.display = "none";
-
-  // Clean up map
-  if (window.mainTravelMap) {
-    window.mainTravelMap.remove();
-    window.mainTravelMap = null;
-  }
 
   // Remove any error messages
   const errorElement = document.querySelector(".form-error");
@@ -375,17 +358,23 @@ setupDestinationAutocomplete();
 // Function to add location markers to map from itinerary
 async function addLocationMarkersToMap(map, destination) {
   try {
-    // Get all activity items with locations
-    const activityItems = document.querySelectorAll(
-      ".activity-item[data-location]"
-    );
+    // Extract locations from the itinerary text
+    const itineraryElement = document.getElementById("itinerary-result");
+    if (!itineraryElement) return;
+
+    const itineraryText =
+      itineraryElement.textContent || itineraryElement.innerText;
+    const locations = extractLocationsFromText(itineraryText, destination);
+
+    console.log(`Found ${locations.length} locations to map:`, locations);
 
     const locationPromises = [];
 
-    activityItems.forEach((item) => {
-      const location = item.getAttribute("data-location");
+    locations.forEach((location) => {
       if (location && location.trim()) {
-        const searchQuery = `${location}, ${destination}`;
+        const searchQuery = location.includes(destination)
+          ? location
+          : `${location}, ${destination}`;
         locationPromises.push(
           fetch(
             `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
@@ -435,6 +424,78 @@ async function addLocationMarkersToMap(map, destination) {
   } catch (error) {
     console.error("Error adding location markers:", error);
   }
+}
+
+// Function to extract locations from itinerary text
+function extractLocationsFromText(text, destination) {
+  const locations = new Set();
+
+  // Pattern 1: **Location Name** (formatted locations)
+  const boldLocationPattern = /\*\*([^*]+)\*\*/g;
+  let match;
+  while ((match = boldLocationPattern.exec(text)) !== null) {
+    const location = match[1].trim();
+    if (
+      location &&
+      !location.includes("Day ") &&
+      !location.includes("Budget") &&
+      !location.includes("Cost")
+    ) {
+      locations.add(location);
+    }
+  }
+
+  // Pattern 2: Location: Specific Place Name (location markers in text)
+  const locationPattern = /Location:\s*([^(\n]+?)(?:\s*\([^)]*\))?(?:\n|$)/g;
+  while ((match = locationPattern.exec(text)) !== null) {
+    const location = match[1].trim();
+    if (location) {
+      locations.add(location);
+    }
+  }
+
+  // Pattern 3: Places in parentheses like (Montmartre, 18th Arrondissement, Paris...)
+  const parenthesesPattern =
+    /\(([^)]+(?:District|Arrondissement|Quarter|Area|Neighborhood)[^)]*)\)/g;
+  while ((match = parenthesesPattern.exec(text)) !== null) {
+    const location = match[1].split(",")[0].trim(); // Take the first part before comma
+    if (location && location.length > 2) {
+      locations.add(location);
+    }
+  }
+
+  // Pattern 4: Named places that are clearly locations (museums, landmarks, etc.)
+  const landmarkPattern =
+    /(Museum|Temple|Palace|Cathedral|Shrine|Tower|Bridge|Gardens?|Park|Gallery|Market|Square|Plaza|Center|District)\b[^.]*?(?=\s*\(|\.|\n|,)/g;
+  while ((match = landmarkPattern.exec(text)) !== null) {
+    const location = match[0].trim();
+    if (location && location.length > 5 && !location.includes("Day ")) {
+      locations.add(location);
+    }
+  }
+
+  // Filter out generic terms and convert to array
+  const filteredLocations = Array.from(locations).filter((loc) => {
+    const lower = loc.toLowerCase();
+    return (
+      !lower.includes("budget") &&
+      !lower.includes("cost") &&
+      !lower.includes("day ") &&
+      !lower.includes("itinerary") &&
+      !lower.includes("per person") &&
+      !lower.includes("approx") &&
+      loc.length > 3
+    );
+  });
+
+  console.log(
+    "All extracted locations before filtering:",
+    Array.from(locations)
+  );
+  console.log("Filtered locations:", filteredLocations);
+
+  // Limit to top 15 most relevant locations to avoid overcrowding
+  return filteredLocations.slice(0, 15);
 }
 
 // Add main destination map to results
@@ -767,17 +828,24 @@ const itineraryStyles = `
 }
 
 .custom-marker {
-    background: var(--primary-color);
+    background: #E1A36F;
     color: white;
     border: 2px solid white;
     border-radius: 50%;
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 12px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    font-size: 14px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+    transition: all 0.3s ease;
+}
+
+.custom-marker:hover {
+    transform: scale(1.2);
+    background: #E2D8A5;
+    color: #577E89;
 }
 
 .map-btn {
